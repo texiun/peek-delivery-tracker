@@ -1,0 +1,16 @@
+# Optional local build override. Supply PEEK_REPO_DIR as an absolute checkout path.
+services:
+  peek:
+    pull_policy: build
+    build:
+      context: "${PEEK_REPO_DIR:?Set the absolute path of the Peek repository}"
+      args:
+        IMAGE_COMMIT: "${PEEK_BUILD_COMMIT:-}"
+        NEXT_PUBLIC_USE_API: "true"
+        NEXT_PUBLIC_SUPABASE_URL: "${SUPABASE_PUBLIC_URL:?Set the public Supabase origin}"
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "${PEEK_SUPABASE_PUBLISHABLE_KEY:-${ANON_KEY:?Set the Supabase anonymous key}}"
+        NEXT_PUBLIC_AUTH_EMAIL_OTP_ENABLED: "${PEEK_AUTH_EMAIL_OTP_ENABLED:-true}"
+        NEXT_PUBLIC_AUTH_GOOGLE_ENABLED: "${PEEK_AUTH_GOOGLE_ENABLED:-false}"
+        NEXT_PUBLIC_AUTH_APPLE_ENABLED: "${PEEK_AUTH_APPLE_ENABLED:-false}"
+        NEXT_PUBLIC_AUTH_OIDC_PROVIDER: "${PEEK_AUTH_OIDC_PROVIDER:-}"
+        NEXT_PUBLIC_AUTH_OIDC_NAME: "${PEEK_AUTH_OIDC_NAME:-}"

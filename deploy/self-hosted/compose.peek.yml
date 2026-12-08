@@ -1,0 +1,32 @@
+# Merge after the official Supabase Compose file, keeping the same project and database volumes.
+services:
+  peek:
+    image: "${PEEK_IMAGE:?Set PEEK_IMAGE to a tested image tag or digest}"
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PEEK_BIND_ADDRESS:-127.0.0.1}:${PEEK_PORT:-3070}:3000"
+    environment:
+      SUPABASE_URL: "${PEEK_SUPABASE_INTERNAL_URL:?Set the internal Supabase gateway URL}"
+      SUPABASE_PUBLIC_URL: "${SUPABASE_PUBLIC_URL:?Set the browser-reachable Supabase HTTPS origin}"
+      SUPABASE_PUBLISHABLE_KEY: "${PEEK_SUPABASE_PUBLISHABLE_KEY:-${ANON_KEY:?Set the Supabase anonymous key}}"
+      SUPABASE_SERVICE_ROLE_KEY: "${PEEK_SUPABASE_SERVICE_ROLE_KEY:-${SERVICE_ROLE_KEY:?Set the Supabase service-role key}}"
+      CANONICAL_ORIGIN: "${PEEK_ORIGIN:?Set the public Peek HTTPS origin}"
+      TRUST_PROXY_HEADERS: "${PEEK_TRUST_PROXY_HEADERS:-false}"
+      SITE_NAME: "${PEEK_SITE_NAME:-Parcel Tracker}"
+      SMTP_HOST: "${PEEK_SMTP_HOST:-}"
+      SMTP_PORT: "${PEEK_SMTP_PORT:-}"
+      SMTP_SECURE: "${PEEK_SMTP_SECURE:-false}"
+      SMTP_USER: "${PEEK_SMTP_USER:-}"
+      SMTP_PASSWORD: "${PEEK_SMTP_PASSWORD:-}"
+      EMAIL_FROM: "${PEEK_EMAIL_FROM:-}"
+      VAPID_PUBLIC_KEY: "${PEEK_VAPID_PUBLIC_KEY:-}"
+      VAPID_PRIVATE_KEY: "${PEEK_VAPID_PRIVATE_KEY:-}"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "5", "http://127.0.0.1:3000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
